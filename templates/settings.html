@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>pi-gpio-dashboard · Einstellungen</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-teil.css', v=version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=version) }}">
+</head>
+<body data-version="{{ version }}" data-languages="{{ languages | tojson | forceescape }}" data-csrf="{{ csrf }}"
+      data-password="{{ 'yes' if password_set else 'no' }}" data-host="{{ host }}">
+    <header>
+        <h1><a href="/" class="headLink">← pi-gpio-dashboard</a> <span data-t="Einstellungen">Einstellungen</span></h1>
+        <div class="headRight"><div id="langs" class="langs"></div></div>
+    </header>
+
+    <main class="settings">
+        <section id="passwort" class="card"><details class="fold" id="passwortFold">
+            <summary><span class="foldHead"><h2 data-t="Passwort">Passwort</h2>
+                {% if password_set %}<span class="foldState ok" data-t="✓ Passwort gesetzt">✓ Passwort gesetzt</span>{% else %}<span class="foldState bad" data-t="Kein Passwort">Kein Passwort</span>{% endif %}</span></summary>
+            <div id="passwordBox"></div>
+            <p class="hint" data-t="Neuer Einrichtungscode oder Passwort vergessen? Auf dem Pi:">Neuer Einrichtungscode oder Passwort vergessen? Auf dem Pi:</p>
+            <div class="cmd"><code>sudo pi-gpio-dashboard-passwort --reset</code></div>
+        </details></section>
+
+        <section id="schluessel" class="card"><details class="fold" id="schluesselFold">
+            <summary><span class="foldHead"><h2 data-t="Home-Assistant- / API-Schlüssel">Home-Assistant- / API-Schlüssel</h2> <span id="keyBadge" class="foldState" hidden></span></span></summary>
+            <p class="stepText" data-t="Nur nötig, wenn Home Assistant oder ein anderes Programm die App direkt über die REST-Schnittstelle abfragt oder schaltet. Für MQTT braucht es keinen Schlüssel.">Nur nötig, wenn Home Assistant oder ein anderes Programm die App direkt über die REST-Schnittstelle abfragt oder schaltet. Für MQTT braucht es keinen Schlüssel.</p>
+            <p class="hint" data-t="Technisch: Header Authorization: Bearer <Schlüssel>. Gespeichert wird nur ein Prüfwert.">Technisch: Header Authorization: Bearer &lt;Schlüssel&gt;. Gespeichert wird nur ein Prüfwert.</p>
+            <div id="keyBox"></div>
+            <div class="btnRow"><input id="keyLabel" maxlength="40"><button type="button" id="keyCreate" data-t="Schlüssel erzeugen">Schlüssel erzeugen</button></div>
+            <div id="keyShown" hidden></div>
+            <details><summary data-t="Beispiel für Home Assistant (REST)">Beispiel für Home Assistant (REST)</summary><pre id="haExample"></pre></details>
+        </details></section>
+
+        <section id="port" class="card"><details class="fold" id="portFold">
+            <summary><span class="foldHead"><h2 data-t="Port der Seite">Port der Seite</h2> <span id="portBadge" class="foldState ok">{{ host }}</span></span></summary>
+            <p class="stateLine ok"><span data-t="Aktueller Port:">Aktueller Port:</span> <span id="portNow">…</span></p>
+            <form id="portForm" class="form">
+                <div class="portRow">
+                    <label><span data-t="Port">Port</span> <select id="portChoice" name="port"></select></label>
+                    <button type="submit" data-t="Port wechseln">Port wechseln</button>
+                </div>
+                <p id="portMessage" class="meta" role="status"></p>
+            </form>
+            <p class="hint" data-t="Nur 80 oder 8000 bis 8005. Antwortet die Seite nach dem Wechsel nicht innerhalb von 30 Sekunden, stellt der Pi den alten Port wieder her.">Nur 80 oder 8000 bis 8005. Antwortet die Seite nach dem Wechsel nicht innerhalb von 30 Sekunden, stellt der Pi den alten Port wieder her.</p>
+        </details></section>
+
+        <section id="mqtt" class="card"><details class="fold" id="mqttFold">
+            <summary><span class="foldHead"><h2 data-t="MQTT / Home Assistant">MQTT / Home Assistant</h2> <span id="mqttBadge" class="foldState" hidden></span></span></summary>
+            <p class="hint" data-t="Der Pi meldet seine Geräte an Home Assistant. Die Einrichtung geht Schritt für Schritt.">Der Pi meldet seine Geräte an Home Assistant. Die Einrichtung geht Schritt für Schritt.</p>
+            <div id="mqttWizard" class="wizard"></div>
+            <details id="mqttAdvanced" class="advanced">
+                <summary data-t="Erweiterte Einstellungen">Erweiterte Einstellungen</summary>
+                <p class="hint" data-t="Meist nicht nötig. Die Vorgaben passen für Home Assistant im Heimnetz.">Meist nicht nötig. Die Vorgaben passen für Home Assistant im Heimnetz.</p>
+                <form id="mqttForm" class="form">
+                    <div class="grid2">
+                        <label><span data-t="Port">Port</span><input name="port" type="number" min="1" max="65535"></label>
+                        <label><span data-t="Intervall (Sekunden)">Intervall (Sekunden)</span><input name="interval" type="number" min="10" max="3600"></label>
+                        <label><span data-t="QoS">QoS</span><select name="qos"><option>0</option><option>1</option><option>2</option></select></label>
+                    </div>
+                    <label class="check"><input type="checkbox" name="tls"> <span data-t="TLS (verschlüsselt, meist Port 8883)">TLS (verschlüsselt, meist Port 8883)</span></label>
+                    <div class="grid2">
+                        <label><span data-t="CA-Datei (optional, Pfad auf dem Pi)">CA-Datei (optional, Pfad auf dem Pi)</span><input name="caFile" placeholder="/etc/ssl/certs/ca.pem"></label>
+                        <label class="check"><input type="checkbox" name="insecure"> <span data-t="Zertifikat nicht prüfen (unsicher)">Zertifikat nicht prüfen (unsicher)</span></label>
+                    </div>
+                    <div class="grid2">
+                        <label><span data-t="Client-ID">Client-ID</span><input name="clientId"></label>
+                        <label><span data-t="Topic-Präfix">Topic-Präfix</span><input name="topicPrefix"></label>
+                        <label><span data-t="Discovery-Präfix">Discovery-Präfix</span><input name="discoveryPrefix"></label>
+                    </div>
+                    <label class="check"><input type="checkbox" name="discovery"> <span data-t="Home-Assistant-Discovery (Geräte erscheinen von selbst)">Home-Assistant-Discovery (Geräte erscheinen von selbst)</span></label>
+                    <label class="check"><input type="checkbox" name="retain"> <span data-t="Retain (letzten Wert auf dem Broker halten)">Retain (letzten Wert auf dem Broker halten)</span></label>
+                    <label class="check"><input type="checkbox" name="passwordClear"> <span data-t="Gespeichertes MQTT-Passwort löschen">Gespeichertes MQTT-Passwort löschen</span></label>
+                    <div class="btnRow"><button type="submit" data-t="Speichern">Speichern</button></div>
+                </form>
+            </details>
+            <p class="hint" data-t="Anleitung: docs/home-assistant.md im Repository.">Anleitung: docs/home-assistant.md im Repository.</p>
+        </details></section>
+    </main>
+
+    <div id="toasts" class="toast-container" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js', v=version) }}"></script>
+    <script src="{{ url_for('static', filename='i18n.js', v=version) }}"></script>
+    <script>startWithLanguage(["{{ url_for('static', filename='command.js', v=version) }}", "{{ url_for('static', filename='ui.js', v=version) }}", "{{ url_for('static', filename='settings.js', v=version) }}"]);</script>
+</body>
+</html>

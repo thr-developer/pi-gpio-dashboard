@@ -1,0 +1,65 @@
+#!/bin/bash
+# Copyright (C) 2026 thr-developer
+# SPDX-License-Identifier: GPL-3.0-only
+# pi-gpio-dashboard: wechselt den Port der App (Seite Einstellungen). Läuft als root über sudo.
+#   pi-gpio-dashboard-port <Port>     Port 80, 8000, 8001, 8002, 8003, 8004 oder 8005
+# Prüft, ob der Port frei ist, und startet den Wechsel als eigene systemd-Unit (überlebt den Neustart der App):
+# Port in /etc/default/pi-gpio-dashboard eintragen, nur den eigenen Dienst neu starten, bis zu 30 s warten,
+# ob die App auf dem neuen Port antwortet. Sonst alten Port zurück, neu starten, im Journal vermerken.
+# Protokoll: journalctl -t pi-gpio-dashboard-port
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+NAME=pi-gpio-dashboard
+SVC=$NAME.service
+DEFAULTS=/etc/default/$NAME
+UNIT=$NAME-port
+WAIT=30
+
+log() { echo "$*"; logger -t "$NAME-port" -- "$*" 2>/dev/null || true; }
+allowed() { case $1 in 80|8000|8001|8002|8003|8004|8005) return 0 ;; *) return 1 ;; esac; }
+current_port() {
+    local p
+    p=$( [ -f "$DEFAULTS" ] && sed -n 's/^GPIO_APP_PORT=\([0-9]\{1,5\}\)$/\1/p' "$DEFAULTS" | tail -n1 || true)
+    echo "${p:-80}"
+}
+port_free() { [ -z "$(ss -Hltn "sport = :$1")" ]; }
+answers() { [ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$1/api/auth/status" || true)" = 200 ]; }
+write_port() {      # übrige Zeilen (z. B. GPIO_APP_ALLOWED_HOSTS) bleiben
+    local tmp=$DEFAULTS.port~
+    if [ -f "$DEFAULTS" ] && grep -q '^GPIO_APP_PORT=' "$DEFAULTS"; then
+        sed "s/^GPIO_APP_PORT=.*/GPIO_APP_PORT=$1/" "$DEFAULTS" > "$tmp"
+    else
+        { [ -f "$DEFAULTS" ] && cat "$DEFAULTS"; echo "GPIO_APP_PORT=$1"; } > "$tmp"
+    fi
+    chmod 644 "$tmp"
+    mv "$tmp" "$DEFAULTS"
+}
+
+[ "$(id -u)" = 0 ] || { echo "Nur als root (sudo)" >&2; exit 1; }
+
+if [ "${1:-}" = --apply ]; then
+    # Zweiter Teil, läuft als eigene Unit: $2 neuer, $3 alter Port
+    [ $# = 3 ] && allowed "$2" && [[ $3 =~ ^[1-9][0-9]{0,4}$ ]] || { echo "Aufruf intern: --apply <neu> <alt>" >&2; exit 2; }
+    NEW=$2; OLD=$3
+    sleep 1         # die Antwort an die Seite geht noch über den alten Port hinaus
+    write_port "$NEW"
+    systemctl restart "$SVC"
+    for _ in $(seq "$WAIT"); do
+        sleep 1
+        if answers "$NEW"; then log "Port gewechselt: $OLD -> $NEW"; exit 0; fi
+    done
+    log "App antwortet nicht auf Port $NEW, zurück auf Port $OLD"
+    write_port "$OLD"
+    systemctl restart "$SVC"
+    exit 1
+fi
+
+[ $# = 1 ] && allowed "$1" || { echo "Erlaubt sind nur die Ports 80, 8000, 8001, 8002, 8003, 8004, 8005" >&2; exit 2; }
+NEW=$1
+OLD=$(current_port)
+[ "$NEW" != "$OLD" ] || { echo "Port $NEW ist schon eingestellt" >&2; exit 3; }
+port_free "$NEW" || { echo "Port $NEW ist belegt" >&2; exit 4; }
+if systemctl is-active -q "$UNIT"; then echo "Ein Portwechsel läuft schon" >&2; exit 5; fi
+systemctl reset-failed "$UNIT" 2>/dev/null || true
+systemd-run --quiet --collect --unit="$UNIT" --description="$NAME Portwechsel" "$(readlink -f "$0")" --apply "$NEW" "$OLD"
+log "Portwechsel gestartet: $OLD -> $NEW"

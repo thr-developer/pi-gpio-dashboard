@@ -1,0 +1,63 @@
+#!/bin/bash
+# Copyright (C) 2026 thr-developer
+# SPDX-License-Identifier: GPL-3.0-only
+# pi-gpio-dashboard: Passwort zurücksetzen und Einrichtungscode zeigen / reset the password, show the setup code.
+#   sudo pi-gpio-dashboard-passwort --reset   Passwort löschen, neuen Einrichtungscode erzeugen
+#   sudo pi-gpio-dashboard-passwort --code    Einrichtungscode zeigen (neu, falls keiner da und kein Passwort)
+# API-Schlüssel und Einstellungen bleiben. Die App muss dafür nicht neu starten.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+STATE=/var/lib/pi-gpio-dashboard
+AUTH=$STATE/auth.json
+CODE=$STATE/setup-code
+SVC_USER=${PGD_SERVICE_USER:-gpiodash}
+
+[ "$(id -u)" = 0 ] || { echo "Bitte mit sudo starten | please run with sudo" >&2; exit 1; }
+[ -d "$STATE" ] && [ ! -L "$STATE" ] || { echo "$STATE fehlt, ist pi-gpio-dashboard installiert? | not installed?" >&2; exit 1; }
+
+new_code() {    # 12 Zeichen ohne verwechselbare Zeichen, root:Dienstbenutzer 0640, gilt einmal
+    local code
+    # ohne Pipe: tr | head bricht unter pipefail mit SIGPIPE (141) ab
+    code=$(python3 -c 'import secrets; a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; print("".join(secrets.choice(a) for _ in range(12)))')
+    [[ $code =~ ^[A-Z2-9]{12}$ ]] || { echo "Einrichtungscode nicht erzeugt | could not create the setup code" >&2; exit 1; }
+    rm -f "$CODE"
+    (umask 027; printf '%s\n' "$code" > "$CODE")
+    chown "root:$SVC_USER" "$CODE"
+    chmod 640 "$CODE"
+}
+password_set() { [ -f "$AUTH" ] && grep -q '"password"' "$AUTH"; }
+
+case ${1:-} in
+    --reset)
+        if [ -f "$AUTH" ]; then
+            python3 - "$AUTH" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    data = json.load(f)
+data.pop("password", None)
+import time
+data["openSince"] = int(time.time())     # Warnband im Dashboard erscheint wieder
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=1)
+st = os.stat(path)
+os.chown(tmp, st.st_uid, st.st_gid)
+os.chmod(tmp, 0o600)
+os.replace(tmp, path)
+PY
+        fi
+        new_code
+        echo "Passwort entfernt. Ohne Passwort ist die App offen, bis ein neues gesetzt ist. | password removed"
+        echo "Einrichtungscode | setup code: $(cat "$CODE")"
+        echo "Neues Passwort: Seite öffnen, Einstellungen, Passwort festlegen | set a new one under Settings"
+        ;;
+    --code)
+        if password_set; then echo "Ein Passwort ist gesetzt. Zurücksetzen: sudo pi-gpio-dashboard-passwort --reset | a password is set"; exit 0; fi
+        [ -s "$CODE" ] || new_code
+        echo "Einrichtungscode | setup code: $(cat "$CODE")"
+        ;;
+    *)
+        echo "Aufruf | usage: sudo pi-gpio-dashboard-passwort --reset | --code" >&2
+        exit 2 ;;
+esac

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>pi-gpio-dashboard</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-teil.css', v=version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=version) }}">
+</head>
+<body data-version="{{ version }}" data-languages="{{ languages | tojson | forceescape }}">
+    <header>
+        <h1>pi-gpio-dashboard</h1>
+        <div class="headRight"><div id="langs" class="langs"></div></div>
+    </header>
+    <main>
+        <form method="post" action="/login" class="card form loginForm">
+            <h2 data-t="Anmelden">Anmelden</h2>
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label><span data-t="Passwort">Passwort</span>
+                <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+            {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+            <button type="submit" data-t="Anmelden">Anmelden</button>
+            <p class="hint" data-t="Passwort vergessen? Auf dem Pi:">Passwort vergessen? Auf dem Pi:</p>
+            <div class="cmd"><code>sudo pi-gpio-dashboard-passwort --reset</code></div>
+        </form>
+    </main>
+    <script src="{{ url_for('static', filename='i18n.js', v=version) }}"></script>
+    <script>startWithLanguage(["{{ url_for('static', filename='command.js', v=version) }}"]);</script>
+</body>
+</html>

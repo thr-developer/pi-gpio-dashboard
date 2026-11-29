@@ -1,0 +1,17 @@
+configuration.json
+__pycache__/
+*.pyc
+configuration.json.tmp
+db_config.json
+db_config.local.json
+venv/
+.venv/
+configuration*.json
+.startwerte
+.timer
+.timer.tmp
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env

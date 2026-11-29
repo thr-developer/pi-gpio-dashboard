@@ -1,0 +1,60 @@
+#!/bin/bash
+# Copyright (C) 2026 thr-developer
+# SPDX-License-Identifier: GPL-3.0-only
+# pi-gpio-dashboard: trägt Einträge in config.txt ein oder aus.
+#   pi-gpio-dashboard-dht-overlay add|remove <GPIO>          DHT22-Pin (dtoverlay=dht11,gpiopin=<GPIO>)
+#   pi-gpio-dashboard-dht-overlay config-add|config-remove <Eintrag>
+#        UART für den MH-Z19C: enable_uart=1, dtparam=uart0=on, dtoverlay=uart2..5, dtoverlay=uart1-pi5..uart4-pi5
+# Läuft als root über sudo. Ändert nur selbst eingetragene Blöcke (Kennung "# gpio-app", wie in früheren Fassungen).
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+CFG=/boot/firmware/config.txt
+# Andere Datei nur zum Testen, nie als root.
+[ "$(id -u)" = 0 ] || CFG=${GPIO_APP_CONFIG:-$CFG}
+
+USAGE="Aufruf: pi-gpio-dashboard-dht-overlay add|remove <GPIO> oder config-add|config-remove <Eintrag>"
+[ $# = 2 ] || { echo "$USAGE" >&2; exit 2; }
+case $1 in
+    add|remove)
+        [[ $2 =~ ^([2-9]|1[0-9]|2[0-7])$ ]] || { echo "GPIO 2 bis 27 erwartet" >&2; exit 2; }
+        ACTION=$1; LINE="dtoverlay=dht11,gpiopin=$2"
+        PRESENT="^$LINE[[:space:]]*$" ;;
+    config-add|config-remove)
+        [[ $2 =~ ^(enable_uart=1|dtparam=uart0=on|dtoverlay=uart[2-5]|dtoverlay=uart[1-4]-pi5)$ ]] || { echo "Eintrag nicht erlaubt" >&2; exit 2; }
+        ACTION=${1#config-}; LINE=$2
+        # schon da, auch von Hand oder mit weiteren Parametern
+        case $LINE in
+            dtparam=uart0=on) PRESENT='^dtparam=(.*,)?uart0(=on)?(,.*)?[[:space:]]*$' ;;
+            dtoverlay=*) PRESENT="^$LINE(,.*)?[[:space:]]*$" ;;
+            *) PRESENT="^$LINE[[:space:]]*$" ;;
+        esac ;;
+    *) echo "$USAGE" >&2; exit 2 ;;
+esac
+[ -f "$CFG" ] && [ ! -L "$CFG" ] || { echo "$CFG fehlt" >&2; exit 1; }
+
+exec 9<"$CFG"
+flock -w 10 9
+MARK="# gpio-app"
+NEW=$(mktemp "$CFG.XXXXXX")
+trap 'rm -f "$NEW"' EXIT
+
+if [ "$ACTION" = add ]; then
+    grep -qE "$PRESENT" "$CFG" && exit 0
+    cat "$CFG" > "$NEW"
+    [ -z "$(tail -c1 "$CFG")" ] || echo >> "$NEW"
+    printf '[all]\n%s\n%s\n' "$MARK" "$LINE" >> "$NEW"
+else
+    # Nur den eigenen Block aus drei aufeinander folgenden Zeilen entfernen.
+    awk -v mark="$MARK" -v line="$LINE" '
+        { l[NR] = $0 }
+        END {
+            for (i = 1; i <= NR; i++) {
+                if (l[i] == "[all]" && l[i+1] == mark && l[i+2] == line) { i += 2; continue }
+                print l[i]
+            }
+        }' "$CFG" > "$NEW"
+    cmp -s "$CFG" "$NEW" && exit 0
+fi
+cp "$CFG" "$CFG.gpio-app.bak"
+cat "$NEW" > "$CFG"
+sync

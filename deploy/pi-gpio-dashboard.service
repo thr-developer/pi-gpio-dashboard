@@ -1,0 +1,32 @@
+# Copyright (C) 2026 thr-developer
+# SPDX-License-Identifier: GPL-3.0-only
+# pi-gpio-dashboard: Vorlage für install.sh / template for install.sh
+[Unit]
+Description=pi-gpio-dashboard
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+# install.sh setzt Benutzer und Ordner ein
+User=@USER@
+# gpio für die Pins, dialout für die serielle Schnittstelle
+SupplementaryGroups=gpio dialout
+# Port unter 1024 ohne root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# Geräteliste, Startwerte, Timer und Messwerte: /var/lib/pi-gpio-dashboard
+StateDirectory=pi-gpio-dashboard
+StateDirectoryMode=0750
+Environment=GPIO_APP_STATE=/var/lib/pi-gpio-dashboard
+Environment=GPIO_APP_DB=/var/lib/pi-gpio-dashboard/messwerte.db
+Environment=GPIO_APP_OVERLAY_HELPER=/usr/local/sbin/pi-gpio-dashboard-dht-overlay
+Environment=PYTHONUNBUFFERED=1
+# GPIO_APP_PORT
+EnvironmentFile=-/etc/default/pi-gpio-dashboard
+WorkingDirectory=@APP@
+ExecStart=@APP@/venv/bin/python @APP@/app.py
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# Copyright (C) 2026 thr-developer
+# SPDX-License-Identifier: GPL-3.0-only
+# pi-gpio-dashboard: erlaubt der App ohne Passwort nur: DHT22-Pin und UART (MH-Z19C) in config.txt ein- und austragen, Pi neu starten,
+# Port wechseln (nur diese sieben Werte, jeder einzeln).
+# Ziel: /etc/sudoers.d/092-pi-gpio-dashboard (Rechte 440), install.sh setzt den Dienstbenutzer ein
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-dht-overlay ^(add|remove) ([2-9]|1[0-9]|2[0-7])$
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-dht-overlay ^config-(add|remove) (enable_uart=1|dtparam=uart0=on|dtoverlay=uart[2-5]|dtoverlay=uart[1-4]-pi5)$
+@USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl reboot
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 80
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8000
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8001
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8002
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8003
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8004
+@USER@ ALL=(root) NOPASSWD: /usr/local/sbin/pi-gpio-dashboard-port 8005

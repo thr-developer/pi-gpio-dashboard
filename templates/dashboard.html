@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>pi-gpio-dashboard</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-teil.css', v=version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css', v=version) }}">
+</head>
+<body data-version="{{ version }}" data-languages="{{ languages | tojson | forceescape }}" data-csrf="{{ csrf }}" data-password="{{ 'yes' if password_set else 'no' }}" data-open-since="{{ open_since }}">
+    <header>
+        <h1>pi-gpio-dashboard</h1>
+        <div class="headRight"><p id="status" role="status" data-t="Verbinde …">Verbinde …</p><a href="/settings" class="headIcon" aria-label="Einstellungen" title="Einstellungen" data-t-label="Einstellungen" data-t-title="Einstellungen">⋮</a><div id="langs" class="langs"></div></div>
+    </header>
+    <main>
+        <details id="pinPlan" class="card" open>
+            <summary><span data-t="Pinbelegung">Pinbelegung</span> <span id="pinBoard"></span></summary>
+            <p class="hint" data-t="Stiftleiste von oben, Pin 1 unten links. Zeigen für Erklärung, Klick übernimmt einen freien Pin.">Stiftleiste von oben, Pin 1 unten links. Zeigen für Erklärung, Klick übernimmt einen freien Pin.</p>
+            <div class="pinScroll" tabindex="0" role="group" aria-label="Pinplan" data-t-label="Pinplan"><div id="pinGrid"></div></div>
+            <ul id="pinLegend"></ul>
+        </details>
+
+        <section aria-labelledby="h-out">
+            <h2 id="h-out" data-t="Ausgänge">Ausgänge</h2>
+            <div id="outputs" class="grid"></div>
+        </section>
+
+        <section aria-labelledby="h-sens">
+            <h2 id="h-sens" data-t="Sensoren">Sensoren</h2>
+            <div id="sensors" class="grid"></div>
+        </section>
+
+        <section aria-labelledby="h-add">
+            <h2 id="h-add" data-t="Gerät hinzufügen">Gerät hinzufügen</h2>
+            <div id="noPassword" class="warnBand" role="alert" {{ '' if not password_set else 'hidden' }}>
+                <p data-t="Kein Passwort gesetzt – jeder im Netz kann alles steuern.">Kein Passwort gesetzt – jeder im Netz kann alles steuern.</p>
+                <span class="btnRow"><a href="/settings#passwort" class="headLink" data-t="Passwort festlegen">Passwort festlegen</a>
+                <button type="button" id="hideWarning" class="quiet small" data-t="Verbergen">Verbergen</button></span>
+            </div>
+            <form id="addForm" class="card form">
+                <fieldset class="tiles"><legend data-t="Typ">Typ</legend><div id="addType" class="tileGrid"></div></fieldset>
+                <div class="addRow">
+                    <label><span data-t="Name (optional)">Name (optional)</span> <input id="addLabel" maxlength="60"></label>
+                    <div id="addFields"></div>
+                    <button type="submit" data-t="Hinzufügen">Hinzufügen</button>
+                </div>
+            </form>
+            <p class="hint" data-t="Pin ist die physische Nummer der Stiftleiste (1 bis 40), GPIO die Nummer im Raspberry Pi.">Pin ist die physische Nummer der Stiftleiste (1 bis 40), GPIO die Nummer im Raspberry Pi.</p>
+        </section>
+    </main>
+
+    <footer class="pageFooter"><a href="https://github.com/thr-developer/pi-gpio-dashboard" target="_blank" rel="noopener">pi-gpio-dashboard · thr-developer</a></footer>
+
+    <div id="toasts" class="toast-container" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js', v=version) }}"></script>
+    <script src="{{ url_for('static', filename='i18n.js', v=version) }}"></script>
+    <script>startWithLanguage(["{{ url_for('static', filename='command.js', v=version) }}", "{{ url_for('static', filename='ui.js', v=version) }}", "{{ url_for('static', filename='dashboard.js', v=version) }}"]);</script>
+</body>
+</html>

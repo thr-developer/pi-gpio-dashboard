@@ -1,0 +1,182 @@
+{
+  "sensors": {
+    "gpioout": {
+      "name": "GPIO Out",
+      "short": "GPIO Out", "summary": "Schaltbarer Ausgang", "icon": "switch",
+      "type": "out",
+      "script": "sensors/gpioout.py", "inprocess": true,
+      "sensorId": "gpioout",
+      "startup": { "attribute": "start", "control": "state", "values": { "0": "off", "1": "on" }, "read": "status" },
+      "endpoint": "/sensor/gpioout/{pin}?state={state}&ms={ms}",
+      "attributes": {
+        "pin": {
+          "type": "integer", "gpio": true, "static": true, "label": "Pin",
+          "pins": [3, 5, 7, 8, 10, 11, 12, 13, 15, 16, 18, 19, 21, 22, 23, 24, 26, 29, 31, 32, 33, 35, 36, 37, 38, 40]
+        },
+        "start": {
+          "type": "array", "static": true, "argument": false, "label": "Startwert",
+          "values": ["0", "1"], "default": "0", "labels": { "0": "Aus", "1": "An" }
+        },
+        "state": {
+          "type": "array", "static": false, "label": "Zustand",
+          "values": ["on", "off", "status"],
+          "labels": { "on": "An", "off": "Aus", "status": "Zustand lesen" },
+          "widget": "switch", "on": "on", "off": "off", "read": "status"
+        },
+        "ms": {
+          "type": "integer", "static": false, "argument": false, "label": "Dauer in ms", "short": "Dauer", "widget": "timer",
+          "default": 0, "min": 10, "max": 86400000, "example": 1000, "unit": "ms", "aliases": ["switchback"]
+        }
+      },
+      "return": {
+        "state": { "type": "string", "label": "Zustand", "labels": { "on": "An", "off": "Aus", "unset": "Noch nicht gesetzt" } }
+      }
+    },
+    "gpioin": {
+      "name": "GPIO In",
+      "short": "GPIO In", "summary": "Eingang: Taster, Schalter, Kontakt", "icon": "input",
+      "type": "sensor", "input": true,
+      "script": "sensors/gpioin.py", "inprocess": true,
+      "sensorId": "gpioin",
+      "attributes": {
+        "pin": {
+          "type": "integer", "gpio": true, "static": true, "label": "Pin",
+          "pins": [3, 5, 7, 8, 10, 11, 12, 13, 15, 16, 18, 19, 21, 22, 23, 24, 26, 29, 31, 32, 33, 35, 36, 37, 38, 40]
+        },
+        "mode": {
+          "type": "array", "static": true, "label": "Modus", "history": false,
+          "values": ["taster", "schalter"], "default": "taster",
+          "labels": { "taster": "Taster (Impuls)", "schalter": "Schalter (Zustand)" }
+        },
+        "pull": {
+          "type": "array", "static": true, "label": "Pull-Widerstand", "history": false,
+          "values": ["up", "down", "off"], "default": "up",
+          "labels": { "up": "Pull-up", "down": "Pull-down", "off": "Keiner" }
+        },
+        "invert": {
+          "type": "array", "static": true, "label": "Invertiert (aktiv bei LOW)", "history": false,
+          "values": ["1", "0"], "default": "1", "labels": { "1": "Ja", "0": "Nein" }
+        },
+        "debounce": {
+          "type": "integer", "static": true, "label": "Entprellzeit (ms)", "history": false,
+          "default": 30, "min": 0, "max": 1000, "unit": "ms"
+        },
+        "target": {
+          "type": "string", "static": true, "optional": true, "argument": false, "history": false,
+          "label": "Ausgang schalten (optional)", "suggest": "outputs"
+        }
+      },
+      "return": {
+        "state": {
+          "type": "string", "label": "Zustand", "active": ["pressed", "closed"],
+          "labels": { "pressed": "Gedrückt", "released": "Losgelassen", "closed": "Geschlossen", "open": "Offen" }
+        },
+        "presses": { "type": "integer", "label": "Tastendrücke seit Start", "optional": true }
+      }
+    },
+    "dht22": {
+      "name": "DHT22 (Temperatur & Luftfeuchtigkeit)",
+      "short": "DHT22", "summary": "Temperatur & Luftfeuchte", "icon": "thermometer",
+      "type": "sensor",
+      "script": "sensors/dht22.py",
+      "sensorId": "dht22",
+      "endpoint": "/sensor/dht22/{pin}",
+      "retries": 2,
+      "retry_delay": 2.1,
+      "attributes": {
+        "pin": {
+          "type": "integer", "gpio": true, "static": true, "label": "Datenpin",
+          "overlay": "dht11",
+          "pins": [3, 5, 7, 8, 10, 11, 12, 13, 15, 16, 18, 19, 21, 22, 23, 24, 26, 29, 31, 32, 33, 35, 36, 37, 38, 40]
+        }
+      },
+      "return": {
+        "temperature": { "type": "float", "unit": "°C", "label": "Temperatur" },
+        "humidity": { "type": "float", "unit": "%", "label": "Luftfeuchte" }
+      }
+    },
+    "mhz19c": {
+      "name": "MH-Z19C (CO2)",
+      "short": "MH-Z19C", "summary": "CO₂-Gehalt", "icon": "cloud",
+      "type": "sensor",
+      "script": "sensors/mhz19c.py",
+      "sensorId": "mhz19c",
+      "endpoint": "/sensor/mhz19c/{pin}/{pin2}",
+      "retries": 2,
+      "retry_delay": 2,
+      "timeout": 20,
+      "diagnose": true,
+      "attributes": {
+        "connection": {
+          "type": "array", "static": true, "label": "Anschluss", "history": false,
+          "values": ["uart", "uart_7_29", "uart_24_21", "uart_32_33", "pwm", "usb"], "default": "uart",
+          "labels": {
+            "uart": "UART an Pin 8/10", "uart_7_29": "Zusatz-UART an Pin 7/29", "uart_24_21": "Zusatz-UART an Pin 24/21",
+            "uart_32_33": "Zusatz-UART an Pin 32/33", "pwm": "PWM an einem freien GPIO", "usb": "USB-Seriell-Adapter"
+          },
+          "boards": { "uart_7_29": ["pi4", "pi5"], "uart_24_21": ["pi4", "pi5"], "uart_32_33": ["pi4", "pi5"] }
+        },
+        "pin": {
+          "type": "integer", "gpio": true, "static": true, "label": "RX-Pin (an TX des Sensors)",
+          "when": { "connection": ["uart", "uart_7_29", "uart_24_21", "uart_32_33", "pwm"] },
+          "labelBy": { "connection": { "pwm": "PWM-Pin (an PWM des Sensors)" } },
+          "pinsBy": { "connection": {
+            "uart": [10], "uart_7_29": [29], "uart_24_21": [21], "uart_32_33": [33],
+            "pwm": [3, 5, 7, 8, 10, 11, 12, 13, 15, 16, 18, 19, 21, 22, 23, 24, 26, 29, 31, 32, 33, 35, 36, 37, 38, 40]
+          } }
+        },
+        "pin2": {
+          "type": "integer", "gpio": true, "static": true, "label": "TX-Pin (an RX des Sensors)",
+          "when": { "connection": ["uart", "uart_7_29", "uart_24_21", "uart_32_33"] },
+          "pinsBy": { "connection": { "uart": [8], "uart_7_29": [7], "uart_24_21": [24], "uart_32_33": [32] } }
+        },
+        "range": {
+          "type": "array", "static": true, "label": "Messbereich", "history": false,
+          "values": ["5000", "2000"], "default": "5000", "labels": { "5000": "0–5000 ppm", "2000": "0–2000 ppm" },
+          "when": { "connection": ["pwm"] }
+        },
+        "device": {
+          "type": "string", "static": true, "label": "USB-Gerät", "suggest": "serial-usb", "example": "ttyUSB0",
+          "when": { "connection": ["usb"] }
+        }
+      },
+      "uarts": {
+        "uart": {
+          "pi5": { "config": "dtparam=uart0=on", "device": "1f00030000.serial" },
+          "other": { "config": "enable_uart=1", "device": "serial0" }
+        },
+        "uart_7_29": {
+          "pi4": { "config": "dtoverlay=uart3", "device": "201600.serial" },
+          "pi5": { "config": "dtoverlay=uart2-pi5", "device": "1f00038000.serial" }
+        },
+        "uart_24_21": {
+          "pi4": { "config": "dtoverlay=uart4", "device": "201800.serial" },
+          "pi5": { "config": "dtoverlay=uart3-pi5", "device": "1f0003c000.serial" }
+        },
+        "uart_32_33": {
+          "pi4": { "config": "dtoverlay=uart5", "device": "201a00.serial" },
+          "pi5": { "config": "dtoverlay=uart4-pi5", "device": "1f00040000.serial" }
+        }
+      },
+      "return": {
+        "co2": { "type": "integer", "unit": "ppm", "label": "CO₂" }
+      }
+    },
+    "ds18b20": {
+      "name": "DS18B20 (Temperatur, 1-Wire)",
+      "short": "DS18B20", "summary": "Temperatur, 1-Wire", "icon": "probe",
+      "type": "sensor",
+      "script": "sensors/ds18b20.py",
+      "sensorId": "ds18b20",
+      "attributes": {
+        "address": {
+          "type": "string", "static": true, "optional": true,
+          "label": "Adresse (leer: erster Sensor)"
+        }
+      },
+      "return": {
+        "temperature": { "type": "float", "unit": "°C", "label": "Temperatur" }
+      }
+    }
+  }
+}
