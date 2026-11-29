@@ -1,4 +1,4 @@
-**English** | [Deutsch](hardware.de.md)
+**English** | [Deutsch](hardware.de.md) · [← Overview](../README.md)
 
 # Hardware and wiring
 

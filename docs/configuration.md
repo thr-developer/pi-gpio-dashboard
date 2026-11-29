@@ -1,4 +1,4 @@
-**English** | [Deutsch](configuration.de.md)
+**English** | [Deutsch](configuration.de.md) · [← Overview](../README.md)
 
 # Configuration
 
@@ -62,4 +62,4 @@ header `Accept-Language`, without both in German.
 
 ## New device type
 
-Script in `sensors/` and entry in `sensors.json`, see README, section "Adding a device type".
+Script in `sensors/` and entry in `sensors.json`, see [README, "Adding a device type"](../README.md#adding-a-device-type).

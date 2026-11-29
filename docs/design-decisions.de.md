@@ -1,4 +1,4 @@
-[English](design-decisions.md) | **Deutsch**
+[English](design-decisions.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Design-Entscheidungen
 
@@ -19,7 +19,7 @@ Jede Entscheidung lässt sich über Git zurücknehmen.
 | 11 | Aufruf mit `http://<hostname>/` auf Port 80. Früher leitete Apache auf Port 5001 weiter, ersetzt durch Nr. 31. | Kurze Adresse. |
 | 12 | Messwerte bleiben 730 statt 60 Tage. | Sonst würden die übernommenen Werte sofort gelöscht. Bei zwei Sensoren sind das rund 1 Mio. Zeilen im Jahr. |
 | 13 | Alte Werte aus `history` sind als Kopie in `history_ms`, ohne 1.317 gespeicherte Messfehler. Werte vom Mai gelten als UTC, spätere sind aus der verstümmelten Zahl zurückgerechnet. `history` bleibt unverändert. | Der damalige Code schrieb UTC. |
-| 14 | Keine Anmeldung. | Gedacht für ein Gerät im eigenen Netz. Jeder im Netz kann schalten und die Konfiguration ändern. `GET /sensor/gpioout/...` schaltet per einfachem Link. |
+| 14 | Keine Anmeldung. Ersetzt durch Nr. 43. | Gedacht für ein Gerät im eigenen Netz. Jeder im Netz kann schalten und die Konfiguration ändern. `GET /sensor/gpioout/...` schaltet per einfachem Link. |
 | 15 | Geräte werden je Pi eingestellt (`configuration.json`, nicht in Git). Die Oberfläche zeigt immer Pin und GPIO, z. B. „Pin 11 · GPIO17“. Gespeichert wird der physische Pin. | |
 | 16 | Zur Auswahl stehen nur freie Pins. Beim Bearbeiten bleibt der eigene Pin wählbar. Offene Seiten laden nach einem Update selbst neu, außer während einer Eingabe. | Eine alte offene Seite zeigte sonst den alten Stand. |
 | 17 | Pinplan im Dashboard, selbst gebaut (HTML und CSS) statt einer fremden Grafik. | Die App rechnet mit BCM (Pin 11 = GPIO17). Belegte Pins kommen live aus `configuration.json`. |
@@ -31,7 +31,7 @@ Jede Entscheidung lässt sich über Git zurücknehmen.
 | 23 | `docs/` und `deploy/` beschreiben die Einrichtung weiterer Pis. Früher mit Datenbank-Anmeldung über den Linux-Benutzer, ersetzt durch Nr. 40. | Ein Gerät soll ohne Passwort im Repo einrichtbar sein. |
 | 24 | Lese-Schnittstellen je Gerät (`/api/devices/<id>/value` u. a.), im Dashboard als Links. Sie liefern nur den letzten Wert und sind mit CORS freigegeben. Schalten und Ändern bleibt ohne CORS. | Andere Geräte sollen den Sensor nicht zusätzlich belasten (MH-Z19C). |
 | 25 | Das Dashboard zeigt je Gerät nur „Letzter Wert“, die Felder als reinen Text, den Verlauf und das Messen oder Bedienen. Einzelne Felder als JSON und die Liste je Gerät gibt es weiter, sie stehen in `/api/apis` und `api.de.md`. | Sie wiederholen, was `/value` schon liefert. |
-| 26 | Bedienen und Neu messen gehen auch per GET (`/api/devices/<id>/run?state=on`). Das Dashboard zeigt fertige Beispiele zum Kopieren, aber nicht als Links. HEAD und erkennbares Vorabladen werden abgelehnt. | Risiko: Link-Vorschauen, Vorabladen oder fremde Webseiten können schalten. Ohne Anmeldung nicht ganz zu verhindern. |
+| 26 | Bedienen und Neu messen gehen auch per GET (`/api/devices/<id>/run?state=on`). Das Dashboard zeigt fertige Beispiele zum Kopieren, aber nicht als Links. HEAD und erkennbares Vorabladen werden abgelehnt. Ersetzt durch Nr. 44. | Risiko: Link-Vorschauen, Vorabladen oder fremde Webseiten können schalten. Ohne Anmeldung nicht ganz zu verhindern. |
 | 27 | Die Pinbelegung steht immer ganz oben auf der Seite. | |
 | 28 | Früher: `pigpiod` nur lokal. Entfällt seit Nr. 32. | Vorher ließen sich Pins aus dem ganzen Netz an der App vorbei schalten. |
 | 29 | Jeder Ausgang hat einen Startwert (0 oder 1, Vorgabe 0), einstellbar beim Anlegen und Bearbeiten. Die App setzt ihn einmal je Hochfahren des Pi, bevor der Webserver läuft. Ein Neustart nur der App lässt die Ausgänge, wie sie sind (Kennung des Hochfahrens in `.startwerte`, dazu höchstens 15 Minuten seit dem Hochfahren). Nr. 9 gilt weiter: „Zustand unbekannt“ nur noch nach einem Neustart der App ohne Hochfahren. | Der Poller schaltet weiterhin nie. Bis die App läuft, ist der Pin Eingang. |

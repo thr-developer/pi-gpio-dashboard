@@ -1,4 +1,4 @@
-**English** | [Deutsch](home-assistant.de.md)
+**English** | [Deutsch](home-assistant.de.md) · [← Overview](../README.md)
 
 # Home Assistant (MQTT)
 
@@ -22,6 +22,7 @@ Page **Settings** → **MQTT / Home Assistant**. Setup goes in two steps, each s
    broker answers there.
 2. **Log in:** the user from step 2 above (default name `pi-gpio`) and its password. "Connect" tests the login, saves and turns MQTT
    on. The password is never shown again, only "set".
+
 Afterwards the section only shows the state (also in the collapsed header): status (connected, disconnected or the error), the last message, "Turn off" and "Change setup".
 
 Everything else is under **Advanced settings** and usually needs no change:

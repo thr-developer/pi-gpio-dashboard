@@ -1,4 +1,4 @@
-[English](configuration.md) | **Deutsch**
+[English](configuration.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Konfiguration
 
@@ -63,4 +63,4 @@ Die Oberfläche folgt der Sprache des Browsers, der Umschalter oben ändert sie.
 
 ## Neuer Gerätetyp
 
-Skript in `sensors/` und Eintrag in `sensors.json`, siehe README, Abschnitt „Neuen Gerätetyp hinzufügen“.
+Skript in `sensors/` und Eintrag in `sensors.json`, siehe [README, „Neuen Gerätetyp hinzufügen“](../README.de.md#neuen-gerätetyp-hinzufügen).

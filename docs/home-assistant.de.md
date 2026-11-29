@@ -1,4 +1,4 @@
-[English](home-assistant.md) | **Deutsch**
+[English](home-assistant.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Home Assistant (MQTT)
 
@@ -23,6 +23,7 @@ Seite **Einstellungen** → **MQTT / Home Assistant**. Die Einrichtung geht in z
    Broker antwortet.
 2. **Anmelden:** der Benutzer aus Schritt 2 oben (Vorgabe `pi-gpio`) und sein Passwort. „Verbinden“ testet die Anmeldung, speichert
    und schaltet MQTT ein. Das Passwort wird nie wieder angezeigt, nur „gesetzt“.
+
 Danach zeigt der Bereich nur noch den Zustand (auch im eingeklappten Kopf): Status (verbunden, getrennt oder der Fehler), die letzte Nachricht, „Ausschalten“ und „Einrichtung ändern“.
 
 Alles Übrige steht unter **Erweiterte Einstellungen** und muss meist nicht geändert werden:

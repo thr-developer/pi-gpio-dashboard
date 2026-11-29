@@ -1,4 +1,4 @@
-[English](troubleshooting.md) | **Deutsch**
+[English](troubleshooting.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Fehlersuche
 

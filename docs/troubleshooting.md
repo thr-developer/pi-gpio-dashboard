@@ -1,4 +1,4 @@
-**English** | [Deutsch](troubleshooting.de.md)
+**English** | [Deutsch](troubleshooting.de.md) · [← Overview](../README.md)
 
 # Troubleshooting
 

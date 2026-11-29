@@ -1,4 +1,4 @@
-**English** | [Deutsch](installation.de.md)
+**English** | [Deutsch](installation.de.md) · [← Overview](../README.md)
 
 # Installation in 8 steps
 
@@ -7,6 +7,19 @@ previous one has finished. `<hostname>` stands for the name of your Pi. The user
 an example. Which models are tested is listed in [models.md](models.md).
 
 > **Status:** The steps have not been run through on a fresh device yet. If something is wrong, please open an issue.
+
+> [!TIP]
+> **Quick start:** Raspberry Pi OS is already running and you are connected via SSH? Then one command is enough
+> (details in [step 5](#5-set-up-the-program)):
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/thr-developer/pi-gpio-dashboard/main/install.sh | sudo bash
+> ```
+
+**Contents:** [1. What you need](#1-what-you-need) · [2. SD card](#2-prepare-the-sd-card-pc) · [3. First start](#3-first-start) ·
+[4. config.txt](#4-interfaces-in-configtxt) · [5. Program](#5-set-up-the-program) · [6. Browser](#6-set-up-in-the-browser) ·
+[7. Checks](#7-checks-and-common-problems) · [8. Updates](#8-updates) · [Older version](#moving-from-an-older-version) ·
+[Uninstall](#uninstall)
 
 ## 1. What you need
 
@@ -117,7 +130,8 @@ ls -d /proc/device-tree/dht11@* /sys/bus/iio/devices/iio:device* /sys/bus/w1/dev
 
 ## 5. Set up the program
 
-Download, look, then run (with `--uart` for the MH-Z19C). The script fetches the program itself:
+**Option A – read first (recommended):** download, look, then run (with `--uart` for the MH-Z19C). The script fetches the program
+itself:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/thr-developer/pi-gpio-dashboard/main/install.sh
@@ -131,14 +145,23 @@ less install.sh
 sudo bash install.sh
 ```
 
-In one step from the public repository, without looking (works without a terminal as well; `-s -- --uart` only for an MH-Z19C on pins 8/10):
+**Option B – one command** (works without a terminal as well):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/thr-developer/pi-gpio-dashboard/main/install.sh | sudo bash
 ```
 
-Both work only if the repository is public. Otherwise put a checkout or an unpacked package on the Pi and run `sudo bash install.sh` there.
+With an MH-Z19C on pins 8/10:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/thr-developer/pi-gpio-dashboard/main/install.sh | sudo bash -s -- --uart
+```
+
+**Option C – offline or your own changes:** put a checkout or an unpacked package on the Pi and run `sudo bash install.sh` there.
 If program files are next to the script, it uses them, otherwise it clones to `/opt/pi-gpio-dashboard-src`.
+
+> [!NOTE]
+> At the end the script prints a summary with the address of the page and the **setup code** for the password (step 6).
 
 The script assumes an existing system whose setup it does not know. It installs the app with all its files **without asking**
 and skips what is already in place:

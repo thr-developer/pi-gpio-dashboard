@@ -1,4 +1,4 @@
-[English](hardware.md) | **Deutsch**
+[English](hardware.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Hardware und Verkabelung
 

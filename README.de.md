@@ -2,38 +2,81 @@
 
 # pi-gpio-dashboard
 
-von **thr-developer**
+**Sensoren und Ausgänge am Raspberry Pi im Browser einrichten, messen und schalten.**
+Kein Build-Schritt, keine Cloud, keine App: einmal installieren, dann `http://<hostname>/` öffnen.
 
-Sensoren und Ausgänge am Raspberry Pi im Browser einrichten, messen und schalten: `http://<hostname>/`
+[![Lizenz: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
+![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-Zero%20W%20bis%20Pi%205-c51a4a)
+![Python 3](https://img.shields.io/badge/Python-3-3776ab)
+![Sprachen](https://img.shields.io/badge/UI-Deutsch%20%7C%20English-555)
 
-**→ [Installation in 8 Schritten](docs/installation.de.md)** mit `install.sh`
+## Schnellstart
 
-![Dashboard mit Pinplan, Ausgängen und Sensoren (Beispieldaten)](docs/dashboard-light-de.png)
+Auf einem Raspberry Pi mit Raspberry Pi OS und Netzwerk, in der SSH-Verbindung:
 
-Dunkle Ansicht: [docs/dashboard-dark-de.png](docs/dashboard-dark-de.png). Die Bilder zeigen Beispieldaten.
+```bash
+curl -fsSL https://raw.githubusercontent.com/thr-developer/pi-gpio-dashboard/main/install.sh | sudo bash
+```
 
-> **Warnung:** Es gibt keine Anmeldung. Jeder im selben Netz kann Ausgänge schalten und die Konfiguration ändern.
-> Nur in einem vertrauten lokalen Netz betreiben, nie ins Internet stellen und keine Ports im Router freigeben.
+Danach `http://<hostname>/` im Browser öffnen. Die Zusammenfassung am Ende zeigt die genaue Adresse und einen
+**Einrichtungscode** für das freiwillige Passwort.
+
+- **MH-Z19C an Pin 8/10?** `-s -- --uart` anhängen: `curl -fsSL … | sudo bash -s -- --uart`, danach den Pi neu starten.
+- **Skript lieber erst lesen?** Herunterladen, ansehen, starten: [Installation, Schritt 5](docs/installation.de.md#5-programm-einrichten).
+- **Neuer Pi, leere SD-Karte?** Der ganzen Anleitung folgen: **[Installation in 8 Schritten](docs/installation.de.md)**.
+
+Das Skript ergänzt nur, was fehlt, entfernt nie fremde Software und startet den Pi nur mit `--reboot` neu.
+Erneut aufrufen aktualisiert, `sudo bash uninstall.sh` entfernt es wieder.
+
+## Bildschirmfoto
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark-de.png">
+  <img src="docs/dashboard-light-de.png" alt="Dashboard mit Pinplan, Ausgängen und Sensoren (Beispieldaten)" width="550">
+</picture>
+
+Oben der Pinplan, darunter eine Karte je Gerät. Das Bild zeigt Beispieldaten und folgt dem GitHub-Farbschema
+([hell](docs/dashboard-light-de.png), [dunkel](docs/dashboard-dark-de.png)).
+
+> [!IMPORTANT]
+> Das Dashboard nur in einem **vertrauten lokalen Netz** betreiben: nie ins Internet stellen und keine Ports im Router freigeben.
+> Ohne Passwort kann jeder im Netz Ausgänge schalten und die Konfiguration ändern, also unter **Einstellungen** eines festlegen.
+> Vergessen? Auf dem Pi: `sudo pi-gpio-dashboard-passwort --reset`. Mehr: [docs/security.de.md](docs/security.de.md).
 
 ## Funktionen
 
-- Dashboard hell und dunkel, läuft auch ohne Internet (Bootstrap liegt bei, siehe [THIRD-PARTY.md](THIRD-PARTY.md))
-- Oberfläche auf Deutsch und Englisch
-- Pinplan der Stiftleiste (40 Pins), belegte Pins werden angezeigt, zur Auswahl stehen nur freie
-- Sensoren: DHT22 (Temperatur, Luftfeuchte), MH-Z19C (CO₂), DS18B20 (Temperatur, 1-Wire)
-- Eingänge (GPIO In): Taster, Schalter, Reedkontakte, PIR, Wassersensoren, Endschalter; optional einen Ausgang umschalten
-- Ausgänge mit Timer (10 ms bis 24 h) und Startwert nach dem Hochfahren
-- JSON-Schnittstellen je Gerät zum Lesen, Messen und Bedienen ([docs/api.de.md](docs/api.de.md))
-- Freiwilliges Passwort (unter Einstellungen; vergessen: `sudo pi-gpio-dashboard-passwort --reset`), API-Schlüssel, Home Assistant
-  per MQTT mit Discovery ([docs/home-assistant.de.md](docs/home-assistant.de.md))
-- Verlauf in SQLite, ältere Werte werden verdichtet
-- Neue Gerätetypen nur mit einem Skript und einem Eintrag in `sensors.json`
-- Für Raspberry Pi Zero W bis Pi 4, Pi 5 ungetestet: [Modelle](docs/models.de.md)
+- **Dashboard** hell und dunkel, läuft auch ohne Internet (Bootstrap liegt bei, siehe [THIRD-PARTY.md](THIRD-PARTY.md))
+- **Zweisprachig:** Oberfläche und Dokumentation auf Deutsch und Englisch
+- **Pinplan** der Stiftleiste (40 Pins) mit Erklärungen; zur Auswahl stehen nur freie, passende Pins
+- **Sensoren:** DHT22 (Temperatur, Luftfeuchte), MH-Z19C (CO₂ per UART, PWM oder USB, mit Selbsttest), DS18B20 (Temperatur, 1-Wire)
+- **Eingänge (GPIO In):** Taster, Schalter, Reedkontakte, PIR, Wassersensoren, Endschalter; optional einen Ausgang umschalten
+- **Ausgänge** mit Timer (10 ms bis 24 h) und Startwert nach dem Hochfahren
+- **JSON-Schnittstellen** je Gerät zum Lesen, Messen und Bedienen ([docs/api.de.md](docs/api.de.md))
+- **Freiwilliges Passwort**, API-Schlüssel und **Home Assistant per MQTT** mit Discovery ([docs/home-assistant.de.md](docs/home-assistant.de.md))
+- **Verlauf** in SQLite, ältere Werte werden automatisch verdichtet
+- **Erweiterbar:** ein neuer Gerätetyp braucht nur ein Skript und einen Eintrag in `sensors.json`
+- **Modelle:** Raspberry Pi Zero W bis Pi 4, Pi 5 ungetestet ([Modelle](docs/models.de.md))
+
+## Dokumentation
+
+| Thema | Anleitung |
+|---|---|
+| 🚀 Installation, Update, Deinstallation | [docs/installation.de.md](docs/installation.de.md) |
+| 🧩 Unterstützte Modelle | [docs/models.de.md](docs/models.de.md) |
+| 🔌 Hardware und Verkabelung | [docs/hardware.de.md](docs/hardware.de.md) |
+| ⚙️ Konfiguration | [docs/configuration.de.md](docs/configuration.de.md) |
+| 🔗 Schnittstellen (API) | [docs/api.de.md](docs/api.de.md) |
+| 🏠 Home Assistant (MQTT) | [docs/home-assistant.de.md](docs/home-assistant.de.md) |
+| 🔒 Sicherheit, Passwort, API-Schlüssel | [docs/security.de.md](docs/security.de.md) |
+| 🛠️ Betrieb und Sicherung | [docs/operation.de.md](docs/operation.de.md) |
+| ❓ Fehlersuche | [docs/troubleshooting.de.md](docs/troubleshooting.de.md) |
+| 📐 Design-Entscheidungen | [docs/design-decisions.de.md](docs/design-decisions.de.md) |
+| 🤝 Mitmachen, Änderungen, Lücken melden | [CONTRIBUTING.de.md](CONTRIBUTING.de.md), [CHANGELOG.de.md](CHANGELOG.de.md), [SECURITY.de.md](SECURITY.de.md) |
 
 ## Technik
 
-Python 3 mit Flask, pinctrl, pyserial und SQLite. HTML, CSS und JavaScript ohne Framework, Bootstrap für Dialoge. Ausgeliefert mit waitress,
-systemd als Dienst. Raspberry Pi OS.
+Python 3 mit Flask, pinctrl, libgpiod, pyserial und SQLite. HTML, CSS und JavaScript ohne Framework, Bootstrap für Dialoge.
+Ausgeliefert mit waitress, systemd als Dienst, auf Raspberry Pi OS.
 
 ## Aufbau
 
@@ -44,15 +87,18 @@ systemd als Dienst. Raspberry Pi OS.
 | `configuration.json` | Welches Gerät an welchem Pin hängt. Schreibt das Dashboard, liegt nicht in Git |
 | `app.py` | Flask-Anwendung, Seite und allgemeine Endpunkte |
 | `devices.py` | Geräte-API des Dashboards |
-| `runner.py` | Prüft Eingaben und startet die Skripte |
+| `sensors.py`, `runner.py` | Liest den Katalog; prüft Eingaben und startet die Skripte |
+| `gpio_pins.py`, `serial_ports.py`, `overlays.py` | Pinnummern, Modell und UARTs, DHT22- und UART-Einträge in `config.txt` |
+| `gpio_inputs.py` | Überwacht Eingänge (Flanken über libgpiod) |
 | `startup.py` | Setzt die Ausgänge nach dem Hochfahren auf ihren Startwert |
 | `timers.py` | Schaltet Ausgänge und schaltet sie nach einer Dauer wieder aus |
-| `db.py` | Messwerte in SQLite |
-| `poller.py` | Misst alle Sensoren jede Minute, speichert in SQLite |
-| `templates/`, `static/` | Dashboard |
-| `deploy/` | Vorlagen für Dienst und Datenbank |
-
-Design-Entscheidungen: [docs/design-decisions.de.md](docs/design-decisions.de.md).
+| `db.py`, `poller.py` | Messwerte in SQLite; misst alle Sensoren jede Minute |
+| `auth.py`, `settings.py` | Passwort, API-Schlüssel, Schutz; Seite Einstellungen |
+| `mqtt_bridge.py` | MQTT und Home-Assistant-Discovery |
+| `i18n.py`, `static/i18n/` | Übersetzungen |
+| `templates/`, `static/` | Dashboard, Einstellungen und Anmeldeseite |
+| `install.sh`, `uninstall.sh` | Installation, Update, Entfernen |
+| `deploy/` | Dienst-Unit, sudo-Regel, Hilfsskripte (DHT-Overlay, Port, Passwort), Übernahme aus MariaDB |
 
 ## Neuen Gerätetyp hinzufügen
 
@@ -92,7 +138,8 @@ Design-Entscheidungen: [docs/design-decisions.de.md](docs/design-decisions.de.md
 
 3. Dashboard neu laden. Ein Neustart ist nicht nötig.
 
-### Felder in `sensors.json`
+<details>
+<summary><strong>Felder in <code>sensors.json</code></strong> (Nachschlagen)</summary>
 
 | Feld | Bedeutung |
 |---|---|
@@ -104,7 +151,7 @@ Design-Entscheidungen: [docs/design-decisions.de.md](docs/design-decisions.de.md
 | `uarts` | MH-Z19C: UART je Anschluss und Modell (`pi4`, `pi5`, `other`) mit `config` und `device` |
 | `timeout` | Sekunden, Vorgabe 15 |
 | `inprocess` | `true`: Die App ruft `run(args, quick)` im Skript direkt auf, statt es zu starten |
-| `startup` | Startwert nach dem Hochfahren: `{"attribute": "start", "control": "state", "values": {"0": "off", "1": "on"}}` |
+| `startup` | Startwert nach dem Hochfahren: `{"attribute": "start", "control": "state", "values": {"0": "off", "1": "on"}, "read": "status"}` |
 | `retries`, `retry_delay` | Wiederholungen nach einem Fehler und Pause in Sekunden |
 | `thresholds` | Grenzwerte je Messwert: `{"co2": {"warning": 1000, "critical": 2000}}` |
 | `attributes` | Eingaben, siehe unten |
@@ -116,7 +163,7 @@ Design-Entscheidungen: [docs/design-decisions.de.md](docs/design-decisions.de.md
 | `gpio` | `true`: physischer Pin, wird auf Doppelbelegung geprüft |
 | `static` | `true`: beim Einrichten festgelegt. `false`: Bedienelement. Die erste Auswahl wird zu Schaltflächen |
 | `argument` | `false`: nur Einstellung, wird dem Skript nicht übergeben |
-| `pins` | Liste der zulässigen Pins. Fehlt sie, sind alle nutzbaren erlaubt. |
+| `pins` | Zulässige Pins. Fehlt die Liste, sind alle nutzbaren erlaubt |
 | `overlay` | Overlay für diesen Pin (z. B. `dht11`), die App trägt ihn in `config.txt` ein |
 | `widget` | `switch` (mit `on`, `off`, `read`) oder `timer` (Dauer in ms, `aliases`: frühere Namen) |
 | `label`, `labels` | Anzeigenamen des Feldes und seiner Werte |
@@ -128,24 +175,7 @@ Design-Entscheidungen: [docs/design-decisions.de.md](docs/design-decisions.de.md
 | `history` | `false`: zählt nicht für den Verlauf, er bleibt bei einer Änderung erhalten |
 | `suggest` | `serial-usb`: bietet angeschlossene USB-Seriell-Adapter an |
 
-## Dokumentation
-
-| Thema | Datei |
-|---|---|
-| Installation | [docs/installation.de.md](docs/installation.de.md) |
-| Unterstützte Modelle | [docs/models.de.md](docs/models.de.md) |
-| Hardware und Verkabelung | [docs/hardware.de.md](docs/hardware.de.md) |
-| Konfiguration | [docs/configuration.de.md](docs/configuration.de.md) |
-| Schnittstellen (API) | [docs/api.de.md](docs/api.de.md) |
-| Home Assistant (MQTT) | [docs/home-assistant.de.md](docs/home-assistant.de.md) |
-| Betrieb und Updates | [docs/operation.de.md](docs/operation.de.md) |
-| Fehlersuche | [docs/troubleshooting.de.md](docs/troubleshooting.de.md) |
-| Sicherheit | [docs/security.de.md](docs/security.de.md), [SECURITY.de.md](SECURITY.de.md) |
-| Mitmachen, Änderungen | [CONTRIBUTING.de.md](CONTRIBUTING.de.md), [CHANGELOG.de.md](CHANGELOG.de.md) |
-
-## Installation
-
-Schritt für Schritt: **[Installation in 8 Schritten](docs/installation.de.md)**. Das Skript `install.sh` richtet alles ein.
+</details>
 
 ## Entstehung
 

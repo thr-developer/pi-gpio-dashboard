@@ -1,4 +1,4 @@
-**English** | [Deutsch](design-decisions.de.md)
+**English** | [Deutsch](design-decisions.de.md) · [← Overview](../README.md)
 
 # Design decisions
 
@@ -19,7 +19,7 @@ Every decision can be taken back via Git. The numbers match the [German version]
 | 11 | Reached at `http://<hostname>/` on port 80. Replaced by no. 31. | Short address. |
 | 12 | Measurements stay 730 days. | Two sensors are about 1 million rows a year. |
 | 13 | Old values were copied into `history_ms` without stored measurement errors. | One time conversion of earlier data. |
-| 14 | No login. | Meant for a device on your own network. Anyone on it can switch and configure. See "Deliberately open". |
+| 14 | No login. Replaced by no. 43. | Meant for a device on your own network. Anyone on it can switch and configure. See "Deliberately open". |
 | 15 | Devices are set per Pi (`configuration.json`, not in Git). The interface always shows pin and GPIO. The physical pin is stored. | |
 | 16 | Only free pins can be chosen. While editing, the own pin stays available. Open pages reload after an update, except during input. | An old open page would show an old state. |
 | 17 | The pin layout in the dashboard is self-made (HTML and CSS). | The app works with BCM numbers. Used pins come live from `configuration.json`. |
@@ -31,7 +31,7 @@ Every decision can be taken back via Git. The numbers match the [German version]
 | 23 | `docs/` and `deploy/` describe the setup of further Pis. | A device should be set up without a password in the repository. |
 | 24 | Reading interfaces per device, with CORS. They return only the last value. Switching and changing stays without CORS. | Other devices should not put extra load on the sensor. |
 | 25 | The dashboard shows a short selection of interfaces, all others are in `/api/apis` and `api.md`. | They repeat what `/value` already returns. |
-| 26 | Operating and measuring also work via GET. The dashboard shows ready examples to copy, not as links. | Risk: link previews or foreign web pages can switch. Without a login this cannot be prevented completely. |
+| 26 | Operating and measuring also work via GET. Replaced by no. 44. The dashboard shows ready examples to copy, not as links. | Risk: link previews or foreign web pages can switch. Without a login this cannot be prevented completely. |
 | 27 | The pin layout is always at the top of the page. | |
 | 28 | Earlier: `pigpiod` only local. No longer needed since no. 32. | Pins could be switched from the whole network. |
 | 29 | Every output has a start value (0 or 1, default 0). The app sets it once per boot, before the web server runs. Restarting only the app leaves outputs as they are. | The poller still never switches. Until the app runs, the pin is an input. |

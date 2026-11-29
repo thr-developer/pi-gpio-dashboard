@@ -1,4 +1,4 @@
-[English](models.md) | **Deutsch**
+[English](models.md) | **Deutsch** · [← Übersicht](../README.de.md)
 
 # Unterstützte Modelle
 
