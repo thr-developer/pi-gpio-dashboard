@@ -17,8 +17,8 @@ jobs:
         # Python aus Raspberry Pi OS: 12 (Bookworm) und 13 (Trixie)
         python-version: ["3.11", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
