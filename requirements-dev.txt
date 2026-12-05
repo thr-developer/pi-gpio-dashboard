@@ -1,0 +1,3 @@
+# Nur für Entwicklung und CI, nicht für den Pi. Laufzeit-Abhängigkeiten stehen in requirements.txt.
+-r requirements.txt
+pytest>=7

@@ -53,6 +53,14 @@
 - Always active: host check (`GPIO_APP_ALLOWED_HOSTS`), origin check and CSRF token for changes from a browser, no embedding, no internal details in error messages
 - `install.sh` also installs `python3-paho-mqtt` and the helper `pi-gpio-dashboard-passwort`, shows the setup code; `uninstall.sh` removes the helper
 
+### Tests and CI
+
+- Automated tests with pytest in `tests/`, without a Raspberry Pi: pinctrl and the sudo helpers are simulated, MQTT is replaced, libgpiod and serial ports are never opened, system files such as `config.txt` are never touched. They cover `sensors.json`, input checks including pins in use, login and API keys, measurements and condensing in SQLite, and translations
+- GitHub Actions runs the tests on every push and pull request with Python 3.11 (Bookworm) and 3.13 (Trixie); test badge in the README
+- `requirements-dev.txt` for development and CI, `requirements.txt` for the Pi is unchanged
+- `CLAUDE.md` with the rules for AI agents
+- The behaviour of the app is unchanged
+
 ## Open
 
 - Test outputs via pinctrl on real pins
