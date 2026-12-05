@@ -26,8 +26,8 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-- pinctrl, libgpiod, serielle Ports, MQTT und die sudo-Hilfsskripte sind in den Tests ersetzt. Echte Systemdateien wie
-  `config.txt` werden nie angefasst: Alle Pfade zeigen in temporäre Ordner, und ein Test scheitert, sobald er `/boot`,
+- Keine Hardware und keine Dienste nötig: pinctrl und die sudo-Hilfsskripte sind nachgebildet, die MQTT-Verbindung ist
+  ersetzt, libgpiod und serielle Ports werden nie geöffnet. Echte Systemdateien wie `config.txt` werden nie angefasst: Alle Pfade zeigen in temporäre Ordner, und ein Test scheitert, sobald er `/boot`,
   `/proc`, `/sys` oder eine Gerätedatei öffnet oder ein echtes Programm startet.
 - `requirements-dev.txt` ergänzt nur pytest. Auf dem Pi wird allein `requirements.txt` installiert.
 - `sensors.json` wird automatisch geprüft, ein neuer Gerätetyp ist also getestet, sobald Skript und Eintrag da sind. Neue Texte
