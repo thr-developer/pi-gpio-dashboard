@@ -1,0 +1,31 @@
+# Tests ohne Raspberry Pi: pinctrl, libgpiod, serielle Ports, MQTT und Systemdateien sind nachgebildet.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Python aus Raspberry Pi OS: 12 (Bookworm) und 13 (Trixie)
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Abhängigkeiten installieren
+        run: python -m pip install -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest
