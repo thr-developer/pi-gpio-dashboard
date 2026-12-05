@@ -11,4 +11,25 @@
 - Code style as in the existing code, JavaScript without a framework, short comments.
 - Do not commit credentials, host names or addresses of your own network.
 - By submitting, your contribution is under the GPL-3.0 (see LICENSE).
-- There are no automated tests yet. Please describe briefly how you checked the change.
+- Every push and pull request runs the automated tests (GitHub Actions, Python 3.11 and 3.13). Please also describe briefly
+  how you checked the change, especially if you tried it on a real Pi.
+
+## Tests
+
+The tests run on Linux or macOS (on Windows in WSL) with Python 3.11 or newer, no Raspberry Pi needed:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+- pinctrl, libgpiod, serial ports, MQTT and the sudo helpers are replaced in the tests. Real system files such as
+  `config.txt` are never touched: all paths point to temporary folders, and a test fails as soon as it opens `/boot`,
+  `/proc`, `/sys` or a device file or starts a real program.
+- `requirements-dev.txt` only adds pytest. The Pi installs `requirements.txt` alone.
+- `sensors.json` is checked automatically, so a new device type is tested as soon as it has its script and entry. New texts
+  need an entry in `static/i18n/en.json`, otherwise `tests/test_i18n.py` fails.
+- A test marked `xfail` documents a known bug. Once the bug is fixed the test passes unexpectedly and fails the run, then
+  remove the marker.
