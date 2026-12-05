@@ -54,6 +54,14 @@
 - Immer aktiv: Host-Prüfung (`GPIO_APP_ALLOWED_HOSTS`), Herkunftsprüfung und CSRF-Token für Änderungen aus dem Browser, kein Einbetten, keine internen Einzelheiten in Fehlermeldungen
 - `install.sh` installiert auch `python3-paho-mqtt` und das Hilfsskript `pi-gpio-dashboard-passwort`, zeigt den Einrichtungscode; `uninstall.sh` entfernt das Hilfsskript
 
+### Tests und CI
+
+- Automatische Tests mit pytest in `tests/`, ohne Raspberry Pi: pinctrl und die sudo-Hilfsskripte sind nachgebildet, MQTT ist ersetzt, libgpiod und serielle Ports werden nie geöffnet, Systemdateien wie `config.txt` werden nie angefasst. Geprüft werden `sensors.json`, die Eingabeprüfung samt belegter Pins, Anmeldung und API-Schlüssel, Messwerte und Verdichtung in SQLite sowie die Übersetzungen
+- GitHub Actions führt die Tests bei jedem Push und Pull Request mit Python 3.11 (Bookworm) und 3.13 (Trixie) aus; Test-Badge in der README
+- `requirements-dev.txt` für Entwicklung und CI, `requirements.txt` für den Pi bleibt unverändert
+- `CLAUDE.md` mit den Regeln für KI-Agenten
+- Das Verhalten der App ändert sich nicht
+
 ## Offen
 
 - Ausgänge über pinctrl an echten Pins testen

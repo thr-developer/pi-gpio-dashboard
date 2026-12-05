@@ -5,6 +5,7 @@
 **Sensoren und Ausgänge am Raspberry Pi im Browser einrichten, messen und schalten.**
 Kein Build-Schritt, keine Cloud, keine App: einmal installieren, dann `http://<hostname>/` öffnen.
 
+[![Tests](https://github.com/thr-developer/pi-gpio-dashboard/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thr-developer/pi-gpio-dashboard/actions/workflows/tests.yml)
 [![Lizenz: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-Zero%20W%20bis%20Pi%205-c51a4a)
 ![Python 3](https://img.shields.io/badge/Python-3-3776ab)
@@ -99,6 +100,7 @@ Ausgeliefert mit waitress, systemd als Dienst, auf Raspberry Pi OS.
 | `templates/`, `static/` | Dashboard, Einstellungen und Anmeldeseite |
 | `install.sh`, `uninstall.sh` | Installation, Update, Entfernen |
 | `deploy/` | Dienst-Unit, sudo-Regel, Hilfsskripte (DHT-Overlay, Port, Passwort), Übernahme aus MariaDB |
+| `tests/` | Automatische Tests (pytest), laufen ohne Raspberry Pi, siehe [CONTRIBUTING.de.md](CONTRIBUTING.de.md#tests) |
 
 ## Neuen Gerätetyp hinzufügen
 

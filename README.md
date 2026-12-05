@@ -5,6 +5,7 @@
 **Set up, measure and switch sensors and outputs of a Raspberry Pi – right in the browser.**
 No build step, no cloud, no app store: install it once, then open `http://<hostname>/`.
 
+[![Tests](https://github.com/thr-developer/pi-gpio-dashboard/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thr-developer/pi-gpio-dashboard/actions/workflows/tests.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-Zero%20W%20to%20Pi%205-c51a4a)
 ![Python 3](https://img.shields.io/badge/Python-3-3776ab)
@@ -99,6 +100,7 @@ Served by waitress, run by systemd, on Raspberry Pi OS.
 | `templates/`, `static/` | Dashboard, Settings and login page |
 | `install.sh`, `uninstall.sh` | Installation, update, removal |
 | `deploy/` | Service unit, sudo rule, helpers (DHT overlay, port, password), migration from MariaDB |
+| `tests/` | Automated tests (pytest), run without a Raspberry Pi, see [CONTRIBUTING.md](CONTRIBUTING.md#tests) |
 
 ## Adding a device type
 
